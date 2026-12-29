@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Djoudi djahid — FTTH</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-light: #e0f2fe;
+      --accent: #16a34a;
+      --accent-bg: #dcfce7;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    .status { font-size: 0.85rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 99px; }
+
+    .ods-box {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .ods-box label { font-weight: bold; }
+    .ods-box input {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.95rem;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .summary-title { font-weight: bold; color: var(--primary); }
+    .summary-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .badge.total { background: var(--accent-bg); color: #166534; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .columns-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .tech-column {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .tech-column.hidden-mobile { display: none; }
+    .tech-column h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sheet {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      transition: 0.2s;
+    }
+    .sheet.done {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: bold;
+    }
+    .sheet-actions { display: flex; gap: 6px; align-items: center; }
+
+    .btn-done {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    .sheet.done .btn-done {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-del {
+      border: none;
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .field-row label {
+      min-width: 98px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .field-row input[type="text"] {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .ltr-label { direction: ltr; text-align: left; }
+    .radio-group { display: flex; gap: 14px; font-size: 0.9rem; direction: ltr; }
+    .radio-group label { min-width: auto; font-weight: normal; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+    .btn-add {
+      width: 100%;
+      padding: 9px;
+      border: 1px dashed var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .contractor-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .contractor-section h2 { margin-top: 0; color: var(--primary); font-size: 1.15rem; }
+    .contractor-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .contractor-controls select,
+    .contractor-controls input[type="text"],
+    .contractor-controls input[type="file"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .btn-upload {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .photo-card.done { border-color: var(--accent); background: var(--accent-bg); }
+    .photo-card img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .photo-meta { padding: 8px; font-size: 0.85rem; }
+    .photo-meta .actions { display: flex; justify-content: space-between; margin-top: 6px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .btn-tool {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <h1>Djoudi djahid — FTTH</h1>
+        <span class="status" id="syncStatus">محلي (localStorage)</span>
+      </div>
+      <div class="ods-box">
+        <label for="odsInput">ODS :</label>
+        <input type="text" id="odsInput" placeholder="اكتب رقم أو تفاصيل ODS هنا..." />
+      </div>
+    </header>
+
+    <div class="summary-card">
+      <div class="summary-title">مجموع الأعمال بالأسماء (صح ✓):</div>
+      <div class="summary-badges" id="summaryBadges"></div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-tool" onclick="exportCSV()">تصدير CSV</button>
+      <button class="btn-tool" onclick="exportJSON()">تصدير JSON</button>
+      <input type="text" id="searchInput" placeholder="بحث بالاسم أو Kit أو Pon..." style="flex:1;min-width:160px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;" oninput="renderAll()" />
+    </div>
+
+    <div class="tabs" id="techTabs">
+      <button class="tab-btn active" onclick="selectTab('all', this)">الكل</button>
+      <button class="tab-btn" onclick="selectTab('husam', this)">حسام</button>
+      <button class="tab-btn" onclick="selectTab('hammadi', this)">حمادي</button>
+      <button class="tab-btn" onclick="selectTab('hicham', this)">هشام</button>
+      <button class="tab-btn" onclick="selectTab('contractor', this)">خانة المقاول</button>
+    </div>
+
+    <div class="columns-grid" id="columnsGrid"></div>
+
+    <section class="contractor-section" id="contractorSection">
+      <h2>خانة المقاول (نشر الصور والمتابعة)</h2>
+      <div class="contractor-controls">
+        <select id="photoOwner">
+          <option value="حسام">حسام</option>
+          <option value="حمادي">حمادي</option>
+          <option value="هشام">هشام</option>
+        </select>
+        <input type="text" id="photoNote" placeholder="ملاحظة قصيرة للصورة..." style="flex:1;min-width:140px;" />
+        <input type="file" id="photoInput" accept="image/*" />
+        <button class="btn-upload" onclick="uploadPhoto()">نشر الصورة</button>
+      </div>
+      <div class="photos-grid" id="photosGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'djoudi_djahid_ftth_v1';
+    const TECHS = [
+      { id: 'husam', label: 'تم التركيب من طرف حسام', name: 'حسام' },
+      { id: 'hammadi', label: 'تم التركيب من طرف حمادي', name: 'حمادي' },
+      { id: 'hicham', label: 'تم التركيب من طرف هشام', name: 'هشام' }
+    ];
+
+    function emptySheet() {
+      return {
+        id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        personName: '',
+        beneficiary: '',
+        kit: '',
+        tast: '',
+        parsmo: '',
+        pon: '',
+        iilo: '',
+        spl: '',
+        feux: '',
+        done: false
+      };
+    }
+
+    function defaultState() {
+      return {
+        ods: '',
+        techs: {
+          husam: [emptySheet()],
+          hammadi: [emptySheet()],
+          hicham: [emptySheet()]
+        },
+        photos: []
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.techs) return defaultState();
+        return parsed;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('مساحة التخزين المحلي ممتلئة. احذف بعض الصور القديمة أو صدّر JSON.');
+      }
+      renderSummary();
+    }
+
+    document.getElementById('odsInput').value = state.ods || '';
+    document.getElementById('odsInput').addEventListener('input', (e) => {
+      state.ods = e.target.value;
+      saveState();
+    });
+
+    function selectTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderVisibility();
+    }
+
+    function renderVisibility() {
+      const colGrid = document.getElementById('columnsGrid');
+      const contractorSec = document.getElementById('contractorSection');
+      if (currentTab === 'contractor') {
+        colGrid.style.display = 'none';
+        contractorSec.style.display = 'block';
+        return;
+      }
+      colGrid.style.display = 'grid';
+      contractorSec.style.display = currentTab === 'all' ? 'block' : 'none';
+      document.querySelectorAll('.tech-column').forEach(col => {
+        const id = col.dataset.tech;
+        col.style.display = (currentTab === 'all' || currentTab === id) ? 'block' : 'none';
+      });
+    }
+
+    function isSheetFilled(s) {
+      return Boolean(s.personName || s.beneficiary || s.kit || s.tast || s.parsmo || s.pon || s.iilo || s.spl || s.feux);
+    }
+
+    function ensureTrailingEmpty(techId) {
+      const list = state.techs[techId];
+      if (!list.length || isSheetFilled(list[list.length - 1])) {
+        list.push(emptySheet());
+        renderAll();
+      }
+    }
+
+    function updateField(techId, sheetId, field, value) {
+      const list = state.techs[techId];
+      const sheet = list.find(x => x.id === sheetId);
+      if (!sheet) return;
+      sheet[field] = value;
+      saveState();
+      if (list[list.length - 1].id === sheetId && isSheetFilled(sheet)) {
+        list.push(emptySheet());
+        renderColumns();
+      }
+    }
+
+    function toggleDone(techId, sheetId) {
+      const sheet = state.techs[techId].find(x => x.id === sheetId);
+      if (!sheet) return;
+      sheet.done = !sheet.done;
+      saveState();
+      renderColumns();
+    }
+
+    function deleteSheet(techId, sheetId) {
+      if (!confirm('حذف هذه الورقة؟')) return;
+      state.techs[techId] = state.techs[techId].filter(x => x.id !== sheetId);
+      if (!state.techs[techId].length) state.techs[techId].push(emptySheet());
+      saveState();
+      renderColumns();
+    }
+
+    function addSheet(techId) {
+      state.techs[techId].push(emptySheet());
+      saveState();
+      renderColumns();
+    }
+
+    function renderSummary() {
+      const wrap = document.getElementById('summaryBadges');
+      let total = 0;
+      const html = TECHS.map(t => {
+        const count = (state.techs[t.id] || []).filter(s => s.done).length;
+        total += count;
+        return `<span class="badge">${t.name}: ${count}</span>`;
+      }).join('');
+      wrap.innerHTML = html + `<span class="badge total">المجموع: ${total}</span>`;
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function renderColumns() {
+      const grid = document.getElementById('columnsGrid');
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      grid.innerHTML = TECHS.map(t => {
+        const list = state.techs[t.id] || [];
+        const sheetsHtml = list.map((s, idx) => {
+          if (q) {
+            const hay = `${s.personName} ${s.beneficiary} ${s.kit} ${s.tast} ${s.parsmo} ${s.pon} ${s.iilo} ${s.spl}`.toLowerCase();
+            if (!hay.includes(q)) return '';
+          }
+          return `
+            <div class="sheet ${s.done ? 'done' : ''}">
+              <div class="sheet-header">
+                <span>ورقة #${idx + 1}</span>
+                <div class="sheet-actions">
+                  <button class="btn-done" onclick="toggleDone('${t.id}','${s.id}')">${s.done ? 'صح ✓' : 'تأكيد صح'}</button>
+                  <button class="btn-del" onclick="deleteSheet('${t.id}','${s.id}')">مسح</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <label>اسم الشخص :</label>
+                <input type="text" value="${esc(s.personName)}" oninput="updateField('${t.id}','${s.id}','personName',this.value)" />
+              </div>
+              <div class="field-row">
+                <label>اسم المستفيد :</label>
+                <input type="text" value="${esc(s.beneficiary)}" oninput="updateField('${t.id}','${s.id}','beneficiary',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Kit:</label>
+                <input type="text" dir="ltr" value="${esc(s.kit)}" oninput="updateField('${t.id}','${s.id}','kit',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Tast:</label>
+                <input type="text" dir="ltr" value="${esc(s.tast)}" oninput="updateField('${t.id}','${s.id}','tast',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Parsmo:</label>
+                <input type="text" dir="ltr" value="${esc(s.parsmo)}" oninput="updateField('${t.id}','${s.id}','parsmo',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Pon:</label>
+                <input type="text" dir="ltr" value="${esc(s.pon)}" oninput="updateField('${t.id}','${s.id}','pon',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Iilo:</label>
+                <input type="text" dir="ltr" value="${esc(s.iilo)}" oninput="updateField('${t.id}','${s.id}','iilo',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Spl:</label>
+                <input type="text" dir="ltr" value="${esc(s.spl)}" oninput="updateField('${t.id}','${s.id}','spl',this.value)" />
+              </div>
+              <div class="field-row">
+                <label class="ltr-label">Feux addrase:</label>
+                <div class="radio-group">
+                  <label><input type="radio" name="feux_${s.id}" ${s.feux === 'oui' ? 'checked' : ''} onchange="updateField('${t.id}','${s.id}','feux','oui')" /> oui</label>
+                  <label><input type="radio" name="feux_${s.id}" ${s.feux === 'no' ? 'checked' : ''} onchange="updateField('${t.id}','${s.id}','feux','no')" /> no</label>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="tech-column" data-tech="${t.id}">
+            <h2>
+              <span>${t.label}</span>
+              <span>${list.filter(x => x.done).length}</span>
+            </h2>
+            ${sheetsHtml}
+            <button class="btn-add" onclick="addSheet('${t.id}')">+ ورقة جديدة</button>
+          </div>
+        `;
+      }).join('');
+
+      renderVisibility();
+    }
+
+    function compressImage(file, maxW = 700, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPhoto() {
+      const input = document.getElementById('photoInput');
+      if (!input.files || !input.files[0]) {
+        alert('اختر صورة أولاً.');
+        return;
+      }
+      const owner = document.getElementById('photoOwner').value;
+      const note = document.getElementById('photoNote').value.trim();
+      const dataUrl = await compressImage(input.files[0]);
+      state.photos.unshift({
+        id: 'p_' + Date.now(),
+        owner,
+        note,
+        dataUrl,
+        done: false,
+        date: new Date().toLocaleString('ar-DZ')
+      });
+      input.value = '';
+      document.getElementById('photoNote').value = '';
+      saveState();
+      renderPhotos();
+    }
+
+    function togglePhotoDone(id) {
+      const p = state.photos.find(x => x.id === id);
+      if (!p) return;
+      p.done = !p.done;
+      saveState();
+      renderPhotos();
+    }
+
+    function deletePhoto(id) {
+      if (!confirm('حذف الصورة؟')) return;
+      state.photos = state.photos.filter(x => x.id !== id);
+      saveState();
+      renderPhotos();
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById('photosGrid');
+      if (!state.photos.length) {
+        grid.innerHTML = '<div style="color:#64748b;font-size:0.9rem;">لا توجد صور منشورة بعد.</div>';
+        return;
+      }
+      grid.innerHTML = state.photos.map(p => `
+        <div class="photo-card ${p.done ? 'done' : ''}">
+          <img src="${p.dataUrl}" alt="${esc(p.owner)}" />
+          <div class="photo-meta">
+            <div><strong>${esc(p.owner)}</strong> — <span style="color:#64748b">${esc(p.date)}</span></div>
+            <div>${esc(p.note || '')}</div>
+            <div class="actions">
+              <button class="btn-done" onclick="togglePhotoDone('${p.id}')">${p.done ? 'صح ✓' : 'تأكيد صح'}</button>
+              <button class="btn-del" onclick="deletePhoto('${p.id}')">حذف</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'djoudi-djahid-ftth.json');
+    }
+
+    function exportCSV() {
+      const rows = [['ODS', 'الفني', 'اسم الشخص', 'اسم المستفيد', 'Kit', 'Tast', 'Parsmo', 'Pon', 'Iilo', 'Spl', 'Feux addrase', 'الحالة']];
+      TECHS.forEach(t => {
+        (state.techs[t.id] || []).forEach(s => {
+          if (!isSheetFilled(s)) return;
+          rows.push([
+            state.ods || '', t.name, s.personName, s.beneficiary,
+            s.kit, s.tast, s.parsmo, s.pon, s.iilo, s.spl, s.feux, s.done ? 'تم (صح)' : 'قيد العمل'
+          ]);
+        });
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'djoudi-djahid-ftth.csv');
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderColumns();
+      renderPhotos();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
