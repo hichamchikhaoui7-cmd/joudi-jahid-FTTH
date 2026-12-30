@@ -54,7 +54,7 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- الواجهة العلوية المختصرة (بدون حقول المستفيد/PON/Kit) -->
+    <!-- الواجهة العلوية المختصرة -->
     <div class="card">
       <div class="row-top">
         <h2 style="margin:0;">Djoudi djahid — FTTH</h2>
@@ -102,16 +102,15 @@
       <button id="showAllCols" class="btn-green">عرض الكل (3 أعمدة)</button>
     </div>
 
-    <!-- خانة كل عامل وبداخلها أوراق التعبئة الكاملة -->
+    <!-- خانة كل عامل وبداخلها أوراق التعبئة -->
     <div id="sheetsArea" class="wrap"></div>
 
-    <!-- بحث وسجل الأعمال + خانة المقاول -->
+    <!-- خانة المقاول (بدون بحث ولا كيت) -->
     <div class="card">
       <div class="row-top">
         <h3 style="margin:0;">خانة المقاول (نشر الصور والمتابعة)</h3>
         <button id="refreshBtn" class="btn-gold" style="width:auto; padding:6px 14px;">تحديث</button>
       </div>
-      <input id="searchInput" placeholder="بحث (ODS, Pon, Kit, مستفيد, اسم...)" />
       <div class="grid2">
         <input id="photoNote" placeholder="ملاحظة قصيرة للصورة..." />
         <select id="photoMember">
@@ -143,7 +142,7 @@
     };
 
     function emptyDraft() {
-      return { person: "", beneficiary: "", kit: "", tast: "", parsmo: "", pon: "", iilo: "", spl: "", feux: "no" };
+      return { beneficiary: "", kit: "", tast: "", parsmo: "", pon: "", iilo: "", spl: "", feux: "no" };
     }
 
     function setStatus(text, ok) {
@@ -217,7 +216,6 @@
               </div>
               <strong>ورقة #${idx + 1}</strong>
             </div>
-            <div class="field"><input value="${esc(d.person)}" data-f="person" /><span>اسم الشخص :</span></div>
             <div class="field"><input value="${esc(d.beneficiary)}" data-f="beneficiary" /><span>اسم المستفيد :</span></div>
             <div class="field"><input value="${esc(d.kit)}" data-f="kit" /><span>Kit:</span></div>
             <div class="field"><input value="${esc(d.tast)}" data-f="tast" /><span>Tast:</span></div>
@@ -319,12 +317,7 @@
     });
 
     function renderSaved() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = rows.filter(r => {
-        const okM = !activeMember || r.member === activeMember;
-        const hay = [r.ods, r.member, r.beneficiary, r.pon, r.kit].join(" ").toLowerCase();
-        return okM && (!q || hay.includes(q));
-      });
+      const filtered = rows.filter(r => !activeMember || r.member === activeMember);
       const list = document.getElementById("savedList");
       if (!filtered.length) {
         list.innerHTML = "<div class='msg'>لا توجد بيانات حالياً.</div>";
@@ -335,7 +328,7 @@
         try {
           const p = JSON.parse(r.beneficiary);
           if (p && p._sheet) {
-            label = `الشخص: ${p.person || "-"} | المستفيد: ${p.beneficiary || "-"} | Kit: ${p.kit || "-"} | Tast: ${p.tast || "-"} | Parsmo: ${p.parsmo || "-"} | Pon: ${p.pon || "-"} | Iilo: ${p.iilo || "-"} | Spl: ${p.spl || "-"} | Feux: ${p.feux || "no"}`;
+            label = `المستفيد: ${p.beneficiary || "-"} | Kit: ${p.kit || "-"} | Tast: ${p.tast || "-"} | Parsmo: ${p.parsmo || "-"} | Pon: ${p.pon || "-"} | Iilo: ${p.iilo || "-"} | Spl: ${p.spl || "-"} | Feux: ${p.feux || "no"}`;
           }
         } catch (_) {}
         return `
@@ -371,7 +364,6 @@
       renderSaved();
     });
     document.getElementById("refreshBtn").addEventListener("click", loadRows);
-    document.getElementById("searchInput").addEventListener("input", renderSaved);
 
     document.getElementById("exportJson").addEventListener("click", () => {
       dl(new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" }), "ftth_entries.json");
