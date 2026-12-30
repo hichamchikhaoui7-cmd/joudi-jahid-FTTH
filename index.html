@@ -43,7 +43,7 @@
     .sheet { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sheet-actions { display: flex; gap: 8px; }
-    .field { display: grid; grid-template-columns: 1fr 125px; gap: 8px; align-items: center; }
+    .field { display: grid; grid-template-columns: 1fr 145px; gap: 8px; align-items: center; }
     .radio-line { display: flex; justify-content: flex-end; gap: 16px; align-items: center; }
     .radio-line label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
     .radio-line input { width: auto; }
@@ -142,7 +142,18 @@
     };
 
     function emptyDraft() {
-      return { beneficiary: "", kit: "", tast: "", parsmo: "", pon: "", iilo: "", spl: "", feux: "no" };
+      return {
+        beneficiary: "",
+        landline: "",
+        phone: "",
+        kit: "",
+        tast: "",
+        parsmo: "",
+        pon: "",
+        iilo: "",
+        spl: "",
+        feux: "no"
+      };
     }
 
     function setStatus(text, ok) {
@@ -217,6 +228,8 @@
               <strong>ورقة #${idx + 1}</strong>
             </div>
             <div class="field"><input value="${esc(d.beneficiary)}" data-f="beneficiary" /><span>اسم المستفيد :</span></div>
+            <div class="field"><input type="tel" value="${esc(d.landline)}" data-f="landline" /><span>رقم الهاتف الثابت :</span></div>
+            <div class="field"><input type="tel" value="${esc(d.phone)}" data-f="phone" /><span>رقم الهاتف الشخصي :</span></div>
             <div class="field"><input value="${esc(d.kit)}" data-f="kit" /><span>Kit:</span></div>
             <div class="field"><input value="${esc(d.tast)}" data-f="tast" /><span>Tast:</span></div>
             <div class="field"><input value="${esc(d.parsmo)}" data-f="parsmo" /><span>Parsmo:</span></div>
@@ -328,7 +341,7 @@
         try {
           const p = JSON.parse(r.beneficiary);
           if (p && p._sheet) {
-            label = `المستفيد: ${p.beneficiary || "-"} | Kit: ${p.kit || "-"} | Tast: ${p.tast || "-"} | Parsmo: ${p.parsmo || "-"} | Pon: ${p.pon || "-"} | Iilo: ${p.iilo || "-"} | Spl: ${p.spl || "-"} | Feux: ${p.feux || "no"}`;
+            label = `المستفيد: ${p.beneficiary || "-"} | الثابت: ${p.landline || "-"} | الشخصي: ${p.phone || "-"} | Kit: ${p.kit || "-"} | Tast: ${p.tast || "-"} | Parsmo: ${p.parsmo || "-"} | Pon: ${p.pon || "-"} | Iilo: ${p.iilo || "-"} | Spl: ${p.spl || "-"} | Feux: ${p.feux || "no"}`;
           }
         } catch (_) {}
         return `
