@@ -17,6 +17,7 @@
       --green-bright: #16a34a;
       --gold: #854d0e;
       --red: #7f1d1d;
+      --blue: #1d4ed8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
@@ -26,6 +27,7 @@
     .pill { background: var(--card-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
     .pill.ok { border-color: #22c55e; color: #86efac; }
     .pill.err { border-color: #ef4444; color: #fca5a5; }
+    .pill.alert { border-color: #f59e0b; color: #fde68a; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
     input, select, button {
       width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -35,6 +37,7 @@
     .btn-green { background: var(--green); border-color: var(--green-bright); }
     .btn-gold { background: var(--gold); border-color: #ca8a04; }
     .btn-red { background: var(--red); border-color: #dc2626; }
+    .btn-blue { background: var(--blue); border-color: #3b82f6; }
     .stats { display: flex; flex-wrap: wrap; gap: 8px; }
     .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 14px; font-weight: 700; }
     .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -47,9 +50,13 @@
     .radio-line { display: flex; justify-content: flex-end; gap: 16px; align-items: center; }
     .radio-line label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
     .radio-line input { width: auto; }
+    .lock-box { background: var(--card-2); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
     .msg { font-size: 13px; color: var(--muted); min-height: 18px; }
     .saved-item { background: #0a1c12; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+    .saved-item.new-item { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
     .saved-item img { max-width: 100%; max-height: 240px; border-radius: 8px; object-fit: cover; }
+    .badge-new { background: #78350f; color: #fde68a; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
+    .badge-seen { background: #14532d; color: #86efac; border-radius: 999px; padding: 2px 8px; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -60,8 +67,14 @@
         <h2 style="margin:0;">Djoudi djahid - FTTH</h2>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <span class="pill">الإجمالي: <strong id="totalTop">0</strong></span>
+          <span id="newBadgePill" class="pill alert">جديد للمقاول: <strong id="newCount">0</strong></span>
           <span id="statusPill" class="pill">جاري الاتصال...</span>
         </div>
+      </div>
+
+      <div class="grid2">
+        <button id="contractorQuickBtn" class="btn-blue">دخول المقاول بضغطة (متابعة الكل)</button>
+        <button id="contractorLockBtn" class="btn-gold" style="display:none;">خروج من وضع المقاول</button>
       </div>
 
       <div class="grid2">
@@ -105,23 +118,38 @@
     <!-- خانة كل عامل وبداخلها أوراق التعبئة -->
     <div id="sheetsArea" class="wrap"></div>
 
-    <!-- خانة المقاول (بدون بحث ولا كيت) -->
-    <div class="card">
+    <!-- خانة المقاول -->
+    <div id="contractorCard" class="card">
       <div class="row-top">
-        <h3 style="margin:0;">خانة المقاول (نشر الصور والمتابعة)</h3>
-        <button id="refreshBtn" class="btn-gold" style="width:auto; padding:6px 14px;">تحديث</button>
+        <h3 style="margin:0;">خانة المقاول (رؤية إرسالات الفريق والصور)</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="onlyPhotosBtn" class="btn-blue" style="width:auto; padding:6px 12px;">الصور فقط</button>
+          <button id="markAllSeenBtn" class="btn-green" style="width:auto; padding:6px 12px;">تعليم الكل كمقروء ✓</button>
+          <button id="refreshBtn" class="btn-gold" style="width:auto; padding:6px 14px;">تحديث</button>
+        </div>
       </div>
-      <div class="grid2">
-        <input id="photoNote" placeholder="ملاحظة قصيرة للصورة..." />
-        <select id="photoMember">
-          <option value="حسام">حسام</option>
-          <option value="حمادي">حمادي</option>
-          <option value="هشام">هشام</option>
-        </select>
+
+      <div id="contractorLockBox" class="lock-box">
+        <div class="msg">أدخل كلمة سر المقاول لفتح لوحة المتابعة بضغطة واحدة (أو اتركها فارغة إذا أردت فتحها مباشرة بتغيير <code>CONTRACTOR_PASSWORD</code>).</div>
+        <div class="grid2">
+          <input id="contractorPassInput" type="password" placeholder="كلمة سر المقاول" />
+          <button id="contractorUnlockBtn" class="btn-blue">فتح خانة المقاول</button>
+        </div>
       </div>
-      <input id="photoFile" type="file" accept="image/*" />
-      <button id="uploadPhotoBtn" class="btn-green">نشر الصورة</button>
-      <div id="savedList" style="display:grid; gap:8px;"></div>
+
+      <div id="contractorBody" style="display:grid; gap:10px;">
+        <div class="grid2">
+          <input id="photoNote" placeholder="ملاحظة قصيرة للصورة..." />
+          <select id="photoMember">
+            <option value="حسام">حسام</option>
+            <option value="حمادي">حمادي</option>
+            <option value="هشام">هشام</option>
+          </select>
+        </div>
+        <input id="photoFile" type="file" accept="image/*" />
+        <button id="uploadPhotoBtn" class="btn-green">نشر الصورة</button>
+        <div id="savedList" style="display:grid; gap:8px;"></div>
+      </div>
     </div>
   </div>
 
@@ -131,16 +159,91 @@
     const TABLE = "ftth_entries";
     const BUCKET = "ftth-photos";
 
+    const MEMBER_PASSWORDS = {
+      "حسام": "1111",
+      "حمادي": "2222",
+      "هشام": "3333"
+    };
+    const CONTRACTOR_PASSWORD = ""; // ضع كلمة سر هنا إذا أردت قفل خانة المقاول، أو اتركها فارغة للدخول بضغطة
+
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let rows = [];
     let activeMember = "";
+    let onlyPhotos = false;
     let drafts = {
       "حسام": [emptyDraft()],
       "حمادي": [emptyDraft()],
       "هشام": [emptyDraft()]
     };
     const MEMBERS = Object.keys(drafts);
+    const sheetFiles = {};
+
+    function getSeenIds() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem("ftth_contractor_seen") || "[]"));
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveSeenIds(set) {
+      localStorage.setItem("ftth_contractor_seen", JSON.stringify([...set]));
+    }
+
+    function isContractorUnlocked() {
+      if (!CONTRACTOR_PASSWORD) return true;
+      return sessionStorage.getItem("ftth_contractor_auth") === "1";
+    }
+
+    function openContractorPanel(pass) {
+      if (!CONTRACTOR_PASSWORD || (pass || "").trim() === CONTRACTOR_PASSWORD) {
+        sessionStorage.setItem("ftth_contractor_auth", "1");
+        syncContractorUI();
+        document.getElementById("contractorCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        return true;
+      }
+      document.getElementById("msg").textContent = "كلمة سر المقاول غير صحيحة.";
+      return false;
+    }
+
+    function syncContractorUI() {
+      const unlocked = isContractorUnlocked();
+      document.getElementById("contractorLockBox").style.display = unlocked ? "none" : "grid";
+      document.getElementById("contractorBody").style.display = unlocked ? "grid" : "none";
+      document.getElementById("contractorLockBtn").style.display = (CONTRACTOR_PASSWORD && unlocked) ? "block" : "none";
+      renderSaved();
+    }
+
+    function isUnlocked(member) {
+      return sessionStorage.getItem("ftth_auth_" + member) === "1";
+    }
+
+    function unlockMember(member, pass) {
+      if ((pass || "").trim() === MEMBER_PASSWORDS[member]) {
+        sessionStorage.setItem("ftth_auth_" + member, "1");
+        document.getElementById("msg").textContent = `تم فتح خانة ${member}.`;
+        renderSheets();
+        renderSaved();
+        return true;
+      }
+      document.getElementById("msg").textContent = `كلمة سر ${member} غير صحيحة.`;
+      return false;
+    }
+
+    function lockMember(member) {
+      sessionStorage.removeItem("ftth_auth_" + member);
+      document.getElementById("msg").textContent = `تم قفل خانة ${member}.`;
+      renderSheets();
+      renderSaved();
+    }
+
+    function ensureUnlocked(member) {
+      if (isUnlocked(member)) return true;
+      const input = prompt(`أدخل كلمة سر ${member}:`);
+      if (input === null) return false;
+      return unlockMember(member, input);
+    }
 
     function emptyDraft() {
       return {
@@ -200,6 +303,10 @@
       document.querySelectorAll(".col-btn").forEach(btn => {
         btn.classList.toggle("active", activeMember && btn.dataset.col === activeMember);
       });
+
+      const seen = getSeenIds();
+      const unseenCount = rows.filter(r => !seen.has(String(r.id))).length;
+      document.getElementById("newCount").textContent = unseenCount;
     }
 
     function renderSheets() {
@@ -210,12 +317,32 @@
       visibleMembers.forEach(member => {
         const card = document.createElement("div");
         card.className = "card";
+        const unlocked = isUnlocked(member);
+
         card.innerHTML = `
           <div class="row-top">
-            <button class="btn-green" style="width:auto; padding:8px 14px;" data-add="${member}">+ ورقة جديدة</button>
-            <strong>تم التركيب من طرف ${member}</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${unlocked ? `<button class="btn-green" style="width:auto; padding:8px 14px;" data-add="${member}">+ ورقة جديدة</button>` : ""}
+              ${unlocked ? `<button class="btn-gold" style="width:auto; padding:8px 14px;" data-lock="${member}">قفل</button>` : ""}
+            </div>
+            <strong>تم التركيب من طرف ${member} ${unlocked ? "🔓" : "🔒"}</strong>
           </div>
         `;
+
+        if (!unlocked) {
+          const lockBox = document.createElement("div");
+          lockBox.className = "lock-box";
+          lockBox.innerHTML = `
+            <div class="msg">هذه الخانة محمية بكلمة سر خاصة بـ <strong>${member}</strong>.</div>
+            <div class="grid2">
+              <input type="password" placeholder="كلمة سر ${member}" data-pass-input="${member}" />
+              <button class="btn-green" data-unlock="${member}">دخول ${member}</button>
+            </div>
+          `;
+          card.appendChild(lockBox);
+          area.appendChild(card);
+          return;
+        }
 
         drafts[member].forEach((d, idx) => {
           const box = document.createElement("div");
@@ -244,6 +371,10 @@
               </div>
               <label>Feux</label>
             </div>
+            <div class="field">
+              <input type="file" accept="image/*" data-sheet-file="${member}|${idx}" />
+              <label>صورة المقاول</label>
+            </div>
           `;
 
           box.querySelectorAll("input[data-f]").forEach(inp => {
@@ -252,10 +383,25 @@
           box.querySelectorAll('input[type="radio"]').forEach(r => {
             r.addEventListener("change", () => { drafts[member][idx].feux = r.value; });
           });
+          box.querySelector('input[type="file"]').addEventListener("change", e => {
+            sheetFiles[`${member}|${idx}`] = e.target.files[0] || null;
+          });
           card.appendChild(box);
         });
 
         area.appendChild(card);
+      });
+
+      area.querySelectorAll("[data-unlock]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.unlock;
+          const inp = area.querySelector(`[data-pass-input="${m}"]`);
+          unlockMember(m, inp ? inp.value : "");
+        });
+      });
+
+      area.querySelectorAll("[data-lock]").forEach(btn => {
+        btn.addEventListener("click", () => lockMember(btn.dataset.lock));
       });
 
       area.querySelectorAll("[data-add]").forEach(btn => {
@@ -268,6 +414,8 @@
       area.querySelectorAll("[data-del]").forEach(btn => {
         btn.addEventListener("click", () => {
           const [m, i] = btn.dataset.del.split("|");
+          if (!ensureUnlocked(m)) return;
+          delete sheetFiles[`${m}|${i}`];
           drafts[m].splice(Number(i), 1);
           if (!drafts[m].length) drafts[m].push(emptyDraft());
           renderSheets();
@@ -277,18 +425,23 @@
       area.querySelectorAll("[data-ok]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const [m, i] = btn.dataset.ok.split("|");
+          if (!ensureUnlocked(m)) return;
           const d = drafts[m][Number(i)];
+          const file = sheetFiles[`${m}|${i}`];
           try {
+            let image_url = "";
+            if (file) image_url = await uploadFile(file);
             const { error } = await sb.from(TABLE).insert([{
               ods: d.kit || "SHEET",
               member: m,
               beneficiary: JSON.stringify({ ...d, _sheet: true }),
               kit: d.kit || "",
-              image_url: ""
+              image_url
             }]);
             if (error) throw error;
+            delete sheetFiles[`${m}|${i}`];
             drafts[m][Number(i)] = emptyDraft();
-            document.getElementById("msg").textContent = "تم تأكيد الورقة ومشاركتها مع الفريق.";
+            document.getElementById("msg").textContent = "تم تأكيد الورقة وإرسالها للمقاول.";
             await loadRows();
           } catch (e) {
             document.getElementById("msg").textContent = "خطأ: " + (e.message || e);
@@ -297,9 +450,42 @@
       });
     }
 
+    document.getElementById("contractorQuickBtn").addEventListener("click", () => {
+      if (isContractorUnlocked()) {
+        document.getElementById("contractorCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const pass = prompt("أدخل كلمة سر المقاول:");
+      if (pass !== null) openContractorPanel(pass);
+    });
+
+    document.getElementById("contractorUnlockBtn").addEventListener("click", () => {
+      openContractorPanel(document.getElementById("contractorPassInput").value);
+    });
+
+    document.getElementById("contractorLockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("ftth_contractor_auth");
+      syncContractorUI();
+    });
+
+    document.getElementById("onlyPhotosBtn").addEventListener("click", () => {
+      onlyPhotos = !onlyPhotos;
+      document.getElementById("onlyPhotosBtn").textContent = onlyPhotos ? "عرض الكل" : "الصور فقط";
+      renderSaved();
+    });
+
+    document.getElementById("markAllSeenBtn").addEventListener("click", () => {
+      const seen = getSeenIds();
+      rows.forEach(r => seen.add(String(r.id)));
+      saveSeenIds(seen);
+      renderCounts();
+      renderSaved();
+    });
+
     document.getElementById("quickSaveBtn").addEventListener("click", async () => {
       const ods = document.getElementById("quickOds").value.trim();
       const member = document.getElementById("quickMember").value;
+      if (!ensureUnlocked(member)) return;
       const file = document.getElementById("quickFile").files[0];
       if (!ods && !file) {
         document.getElementById("msg").textContent = "أدخل رقم ODS أو اختر صورة.";
@@ -317,7 +503,7 @@
         if (error) throw error;
         document.getElementById("quickOds").value = "";
         document.getElementById("quickFile").value = "";
-        document.getElementById("msg").textContent = "تم الحفظ ومشاركته مع الفريق.";
+        document.getElementById("msg").textContent = "تم الحفظ ومشاركته مع المقاول.";
         await loadRows();
       } catch (e) {
         document.getElementById("msg").textContent = "خطأ: " + (e.message || e);
@@ -351,7 +537,13 @@
     });
 
     function renderSaved() {
-      const filtered = rows.filter(r => !activeMember || r.member === activeMember);
+      if (!isContractorUnlocked()) return;
+      const seen = getSeenIds();
+      const filtered = rows.filter(r => {
+        if (activeMember && r.member !== activeMember) return false;
+        if (onlyPhotos && !r.image_url) return false;
+        return true;
+      });
       const list = document.getElementById("savedList");
       if (!filtered.length) {
         list.innerHTML = '<div class="msg">لا توجد بيانات حالياً.</div>';
@@ -365,11 +557,23 @@
             label = `الثابت: ${p.landline || "-"} | المستفيد: ${p.beneficiary || "-"} | الهاتف: ${p.phone || "-"} | Kit: ${p.kit || "-"}`;
           }
         } catch (_) {}
+        const isNew = !seen.has(String(r.id));
+        const canManage = isUnlocked(r.member);
         return `
-          <div class="saved-item">
-            <div style="display:flex; justify-content:space-between; font-weight:700;">
-              <span>${esc(r.member)} - ${esc(r.ods)}</span>
-              <button class="btn-red" style="width:auto; padding:4px 10px;" onclick="deleteRow('${esc(r.id)}')">حذف</button>
+          <div class="saved-item ${isNew ? "new-item" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:700;">
+              <span>
+                ${esc(r.member)} - ${esc(r.ods)}
+                <span class="${isNew ? "badge-new" : "badge-seen"}">${isNew ? "جديد" : "تمت المراجعة"}</span>
+              </span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn-blue" style="width:auto; padding:4px 10px;" onclick="markSeen('${esc(r.id)}')">مراجعة ✓</button>
+                <label class="btn-gold" style="width:auto; padding:4px 10px; margin:0; cursor:pointer;">
+                  + صورة
+                  <input type="file" accept="image/*" style="display:none;" onchange="attachRowPhoto('${esc(r.id)}', '${esc(r.member)}', this.files[0])" />
+                </label>
+                <button class="btn-red" style="width:auto; padding:4px 10px;" onclick="deleteRow('${esc(r.id)}', '${esc(r.member)}')">حذف ${canManage ? "" : "🔒"}</button>
+              </div>
             </div>
             <div class="msg">${esc(label)}</div>
             ${r.image_url ? `<img src="${esc(r.image_url)}" alt="FTTH" />` : ""}
@@ -378,7 +582,30 @@
       }).join("");
     }
 
-    window.deleteRow = async function(id) {
+    window.markSeen = function(id) {
+      const seen = getSeenIds();
+      seen.add(String(id));
+      saveSeenIds(seen);
+      renderCounts();
+      renderSaved();
+    };
+
+    window.attachRowPhoto = async function(id, member, file) {
+      if (!file) return;
+      if (!isContractorUnlocked() && !ensureUnlocked(member)) return;
+      try {
+        const url = await uploadFile(file);
+        const { error } = await sb.from(TABLE).update({ image_url: url }).eq("id", id);
+        if (error) throw error;
+        document.getElementById("msg").textContent = "تم إرفاق صورة المقاول داخل الإدخال.";
+        await loadRows();
+      } catch (e) {
+        document.getElementById("msg").textContent = "خطأ إرفاق الصورة: " + (e.message || e);
+      }
+    };
+
+    window.deleteRow = async function(id, member) {
+      if (!ensureUnlocked(member)) return;
       await sb.from(TABLE).delete().eq("id", id);
       await loadRows();
     };
@@ -424,6 +651,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: TABLE }, loadRows)
       .subscribe();
 
+    syncContractorUI();
     loadRows();
   </script>
 </body>
