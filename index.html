@@ -68,6 +68,22 @@
       border-radius: 8px; border: 1px solid var(--border);
     }
     .img-modal-bar { display: flex; gap: 8px; width: 100%; max-width: 420px; }
+    .sheet-modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      display: none; align-items: center; justify-content: center;
+      z-index: 9998; padding: 12px;
+    }
+    .sheet-modal.open { display: flex; }
+    .sheet-modal-box {
+      width: 100%; max-width: 520px; max-height: 88vh; overflow: auto;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; display: grid; gap: 10px;
+    }
+    .sheet-kv {
+      display: grid; grid-template-columns: 125px 1fr; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 14px;
+    }
   </style>
 </head>
 <body>
@@ -157,6 +173,17 @@
         <button id="uploadPhotoBtn" class="btn-green">نشر الصورة</button>
         <div id="savedList" style="display:grid; gap:8px;"></div>
       </div>
+    </div>
+  </div>
+
+  <div id="sheetModal" class="sheet-modal" onclick="if(event.target===this) closeSheetModal()">
+    <div class="sheet-modal-box">
+      <div class="row-top">
+        <strong id="sheetModalTitle">تفاصيل الورقة</strong>
+        <button class="btn-red" style="width:auto; padding:6px 12px;" onclick="closeSheetModal()">إغلاق ✕</button>
+      </div>
+      <div id="sheetModalBody" style="display:grid; gap:6px;"></div>
+      <button id="sheetCopyBtn" class="btn-gold">نسخ تفاصيل الورقة</button>
     </div>
   </div>
 
@@ -572,6 +599,7 @@
                 <span class="${isNew ? "badge-new" : "badge-seen"}">${isNew ? "جديد" : "تمت المراجعة"}</span>
               </span>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn-green" style="width:auto; padding:4px 10px;" onclick="openSheetModal('${esc(r.id)}')">عرض الورقة</button>
                 <button class="btn-blue" style="width:auto; padding:4px 10px;" onclick="markSeen('${esc(r.id)}')">مراجعة ✓</button>
                 <label class="btn-gold" style="width:auto; padding:4px 10px; margin:0; cursor:pointer;">
                   + صورة
@@ -586,6 +614,62 @@
         `;
       }).join("");
     }
+
+    window.openSheetModal = function(id) {
+      const r = rows.find(x => String(x.id) === String(id));
+      if (!r) return;
+      const isContractor = isContractorUnlocked();
+      const canViewOwn = isUnlocked(r.member);
+      if (!isContractor && !canViewOwn) {
+        alert(`هذه الورقة محمية بكلمة سر ${r.member}.`);
+        return;
+      }
+
+      let parsed = null;
+      try {
+        const obj = JSON.parse(r.beneficiary || "{}");
+        if (obj && obj._sheet) parsed = obj;
+      } catch (_) {}
+
+      document.getElementById("sheetModalTitle").textContent = `ورقة ${r.member} — ${r.ods || ""}`;
+
+      const items = parsed ? [
+        ["المستفيد", parsed.beneficiary || "-"],
+        ["رقم الثابت", parsed.landline || "-"],
+        ["رقم الهاتف", parsed.phone || "-"],
+        ["Kit", parsed.kit || "-"],
+        ["TAST", parsed.tast || "-"],
+        ["PARSMO", parsed.parsmo || "-"],
+        ["PON", parsed.pon || "-"],
+        ["IILO", parsed.iilo || "-"],
+        ["SPL", parsed.spl || "-"],
+        ["Feux", parsed.feux === "yes" ? "نعم" : "لا"]
+      ] : [
+        ["البيان", r.beneficiary || "-"],
+        ["العضو", r.member || "-"],
+        ["ODS", r.ods || "-"]
+      ];
+
+      const body = document.getElementById("sheetModalBody");
+      body.innerHTML = items.map(([k, v]) => `
+        <div class="sheet-kv">
+          <strong>${esc(k)}</strong>
+          <span>${esc(v)}</span>
+        </div>
+      `).join("") + (r.image_url ? `<img src="${esc(r.image_url)}" alt="FTTH" style="width:100%; border-radius:10px; cursor:zoom-in;" onclick="openImgModal('${esc(r.image_url)}')" />` : "");
+
+      const plainText = items.map(([k, v]) => `${k}: ${v}`).join("\n");
+      document.getElementById("sheetCopyBtn").onclick = () => {
+        navigator.clipboard?.writeText(plainText);
+        document.getElementById("msg").textContent = "تم نسخ تفاصيل الورقة.";
+      };
+
+      document.getElementById("sheetModal").classList.add("open");
+    };
+
+    window.closeSheetModal = function() {
+      document.getElementById("sheetModal").classList.remove("open");
+    };
 
     window.openImgModal = function(url) {
       document.getElementById("imgModalEl").src = url;
