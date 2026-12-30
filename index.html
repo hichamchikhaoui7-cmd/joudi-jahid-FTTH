@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Djoudi djahid — FTTH</title>
+  <title>Djoudi djahid - FTTH</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -21,9 +21,9 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
     .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
     .row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .pill { background: var(--card-2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .pill { background: var(--card-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
     .pill.ok { border-color: #22c55e; color: #86efac; }
     .pill.err { border-color: #ef4444; color: #fca5a5; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
@@ -40,7 +40,7 @@
     .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .col-btn { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
     .col-btn.active { outline: 2px solid #22c55e; }
-    .sheet { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+    .sheet { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sheet-actions { display: flex; gap: 8px; }
     .field { display: grid; grid-template-columns: 1fr 145px; gap: 8px; align-items: center; }
@@ -48,7 +48,7 @@
     .radio-line label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
     .radio-line input { width: auto; }
     .msg { font-size: 13px; color: var(--muted); min-height: 18px; }
-    .saved-item { background: #0a1c12; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 6px; }
+    .saved-item { background: #0a1c12; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
     .saved-item img { max-width: 100%; max-height: 240px; border-radius: 8px; object-fit: cover; }
   </style>
 </head>
@@ -57,8 +57,8 @@
     <!-- الواجهة العلوية المختصرة -->
     <div class="card">
       <div class="row-top">
-        <h2 style="margin:0;">Djoudi djahid — FTTH</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <h2 style="margin:0;">Djoudi djahid - FTTH</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <span class="pill">الإجمالي: <strong id="totalTop">0</strong></span>
           <span id="statusPill" class="pill">جاري الاتصال...</span>
         </div>
@@ -87,7 +87,7 @@
     <div class="card">
       <div class="row-top">
         <strong>مجموع الأعمال بالأسماء (المركّبة ✓)</strong>
-        <span>الإجمالي المركّب: <strong id="totalSaved">0</strong></span>
+        <span class="pill">الإجمالي المركّب: <strong id="totalSaved">0</strong></span>
       </div>
       <div class="stats">
         <div class="stat">حسام <span id="sum-حسام">0</span></div>
@@ -132,9 +132,7 @@
     const BUCKET = "ftth-photos";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const MEMBERS = ["حسام", "حمادي", "هشام"];
-  
-    
+
     let rows = [];
     let activeMember = "";
     let drafts = {
@@ -142,9 +140,10 @@
       "حمادي": [emptyDraft()],
       "هشام": [emptyDraft()]
     };
+    const MEMBERS = Object.keys(drafts);
 
     function emptyDraft() {
-      return {٠
+      return {
         beneficiary: "",
         landline: "",
         phone: "",
@@ -165,7 +164,7 @@
     }
 
     function esc(v) {
-      return String(v || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      return String(v || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
     }
 
     async function uploadFile(file) {
@@ -223,69 +222,79 @@
           box.className = "sheet";
           box.innerHTML = `
             <div class="sheet-head">
-              <div class="sheet-actions">
-                <button class="btn-red" style="width:auto; padding:7px 14px;" data-del="${idx}">مسح</button>
-                <button class="btn-green" style="width:auto; padding:7px 14px;" data-ok="${idx}">تأكيد صح</button>
-              </div>
               <strong>ورقة #${idx + 1}</strong>
+              <div class="sheet-actions">
+                <button class="btn-red" style="width:auto; padding:7px 14px;" data-del="${member}|${idx}">مسح</button>
+                <button class="btn-green" style="width:auto; padding:7px 14px;" data-ok="${member}|${idx}">تأكيد ✓</button>
+              </div>
             </div>
-            <div class="field"><input value="${esc(d.beneficiary)}" data-f="beneficiary" /><span>اسم المستفيد :</span></div>
-            <div class="field"><input type="tel" value="${esc(d.landline)}" data-f="landline" /><span>رقم الهاتف الثابت :</span></div>
-            <div class="field"><input type="tel" value="${esc(d.phone)}" data-f="phone" /><span>رقم الهاتف الشخصي :</span></div>
-            <div class="field"><input value="${esc(d.kit)}" data-f="kit" /><span>Kit:</span></div>
-            <div class="field"><input value="${esc(d.tast)}" data-f="tast" /><span>Tast:</span></div>
-            <div class="field"><input value="${esc(d.parsmo)}" data-f="parsmo" /><span>Parsmo:</span></div>
-            <div class="field"><input value="${esc(d.pon)}" data-f="pon" /><span>Pon:</span></div>
-            <div class="field"><input value="${esc(d.iilo)}" data-f="iilo" /><span>Iilo:</span></div>
-            <div class="field"><input value="${esc(d.spl)}" data-f="spl" /><span>Spl:</span></div>
-            <div class="radio-line">
-              <label><input type="radio" name="feux_${member}_${idx}" value="oui" ${d.feux === "oui" ? "checked" : ""} /> oui</label>
-              <label><input type="radio" name="feux_${member}_${idx}" value="no" ${d.feux !== "oui" ? "checked" : ""} /> no</label>
-              <span>Feux addrase:</span>
+            <div class="field"><input data-f="beneficiary" value="${esc(d.beneficiary)}" /><label>المستفيد</label></div>
+            <div class="field"><input data-f="landline" value="${esc(d.landline)}" /><label>رقم الثابت</label></div>
+            <div class="field"><input data-f="phone" value="${esc(d.phone)}" /><label>رقم الهاتف</label></div>
+            <div class="field"><input data-f="kit" value="${esc(d.kit)}" /><label>Kit</label></div>
+            <div class="field"><input data-f="tast" value="${esc(d.tast)}" /><label>TAST</label></div>
+            <div class="field"><input data-f="parsmo" value="${esc(d.parsmo)}" /><label>PARSMO</label></div>
+            <div class="field"><input data-f="pon" value="${esc(d.pon)}" /><label>PON</label></div>
+            <div class="field"><input data-f="iilo" value="${esc(d.iilo)}" /><label>IILO</label></div>
+            <div class="field"><input data-f="spl" value="${esc(d.spl)}" /><label>SPL</label></div>
+            <div class="field">
+              <div class="radio-line">
+                <label><input type="radio" name="feux-${member}-${idx}" value="yes" ${d.feux === "yes" ? "checked" : ""} /> نعم</label>
+                <label><input type="radio" name="feux-${member}-${idx}" value="no" ${d.feux !== "yes" ? "checked" : ""} /> لا</label>
+              </div>
+              <label>Feux</label>
             </div>
           `;
 
           box.querySelectorAll("input[data-f]").forEach(inp => {
             inp.addEventListener("input", () => { drafts[member][idx][inp.dataset.f] = inp.value; });
           });
-          box.querySelectorAll(`input[name="feux_${member}_${idx}"]`).forEach(r => {
+          box.querySelectorAll('input[type="radio"]').forEach(r => {
             r.addEventListener("change", () => { drafts[member][idx].feux = r.value; });
           });
-          box.querySelector("[data-del]").addEventListener("click", () => {
-            drafts[member].splice(idx, 1);
-            if (!drafts[member].length) drafts[member].push(emptyDraft());
-            renderSheets();
-          });
-          box.querySelector("[data-ok]").addEventListener("click", () => saveSheet(member, idx));
           card.appendChild(box);
         });
 
-        card.querySelector("[data-add]").addEventListener("click", () => {
-          drafts[member].push(emptyDraft());
-          renderSheets();
-        });
         area.appendChild(card);
       });
-    }
 
-    async function saveSheet(member, idx) {
-      const d = drafts[member][idx];
-      const payload = {
-        ods: d.parsmo || d.kit || `SHEET_${Date.now()}`,
-        member,
-        beneficiary: JSON.stringify({ _sheet: true, ...d }),
-        pon: d.pon || "",
-        kit: d.kit || "",
-        image_url: null
-      };
-      const { error } = await sb.from(TABLE).insert([payload]);
-      if (error) {
-        document.getElementById("msg").textContent = "خطأ: " + error.message;
-        return;
-      }
-      drafts[member][idx] = emptyDraft();
-      document.getElementById("msg").textContent = `تم تأكيد ورقة ${member}`;
-      await loadRows();
+      area.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          drafts[btn.dataset.add].push(emptyDraft());
+          renderSheets();
+        });
+      });
+
+      area.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [m, i] = btn.dataset.del.split("|");
+          drafts[m].splice(Number(i), 1);
+          if (!drafts[m].length) drafts[m].push(emptyDraft());
+          renderSheets();
+        });
+      });
+
+      area.querySelectorAll("[data-ok]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const [m, i] = btn.dataset.ok.split("|");
+          const d = drafts[m][Number(i)];
+          try {
+            const { error } = await sb.from(TABLE).insert([{
+              ods: d.kit || "SHEET",
+              member: m,
+              beneficiary: JSON.stringify({ ...d, _sheet: true }),
+              kit: d.kit || "",
+              image_url: ""
+            }]);
+            if (error) throw error;
+            drafts[m][Number(i)] = emptyDraft();
+            document.getElementById("msg").textContent = "تم تأكيد الورقة ومشاركتها مع الفريق.";
+            await loadRows();
+          } catch (e) {
+            document.getElementById("msg").textContent = "خطأ: " + (e.message || e);
+          }
+        });
+      });
     }
 
     document.getElementById("quickSaveBtn").addEventListener("click", async () => {
@@ -297,9 +306,14 @@
         return;
       }
       try {
-        let image_url = null;
+        let image_url = "";
         if (file) image_url = await uploadFile(file);
-        const { error } = await sb.from(TABLE).insert([{ ods: ods || "PHOTO_ONLY", member, image_url }]);
+        const { error } = await sb.from(TABLE).insert([{
+          ods: ods || "PHOTO_ONLY",
+          member,
+          beneficiary: ods ? `ODS: ${ods}` : "صورة سريعة",
+          image_url
+        }]);
         if (error) throw error;
         document.getElementById("quickOds").value = "";
         document.getElementById("quickFile").value = "";
@@ -320,7 +334,12 @@
       }
       try {
         const url = await uploadFile(file);
-        const { error } = await sb.from(TABLE).insert([{ ods: "PHOTO_ONLY", member, beneficiary: note, image_url: url }]);
+        const { error } = await sb.from(TABLE).insert([{
+          ods: "PHOTO_ONLY",
+          member,
+          beneficiary: note,
+          image_url: url
+        }]);
         if (error) throw error;
         document.getElementById("photoNote").value = "";
         document.getElementById("photoFile").value = "";
@@ -335,7 +354,7 @@
       const filtered = rows.filter(r => !activeMember || r.member === activeMember);
       const list = document.getElementById("savedList");
       if (!filtered.length) {
-        list.innerHTML = "<div class='msg'>لا توجد بيانات حالياً.</div>";
+        list.innerHTML = '<div class="msg">لا توجد بيانات حالياً.</div>';
         return;
       }
       list.innerHTML = filtered.map(r => {
@@ -343,14 +362,14 @@
         try {
           const p = JSON.parse(r.beneficiary);
           if (p && p._sheet) {
-            label = `المستفيد: ${p.beneficiary || "-"} | الثابت: ${p.landline || "-"} | الشخصي: ${p.phone || "-"} | Kit: ${p.kit || "-"} | Tast: ${p.tast || "-"} | Parsmo: ${p.parsmo || "-"} | Pon: ${p.pon || "-"} | Iilo: ${p.iilo || "-"} | Spl: ${p.spl || "-"} | Feux: ${p.feux || "no"}`;
+            label = `الثابت: ${p.landline || "-"} | المستفيد: ${p.beneficiary || "-"} | الهاتف: ${p.phone || "-"} | Kit: ${p.kit || "-"}`;
           }
         } catch (_) {}
         return `
           <div class="saved-item">
             <div style="display:flex; justify-content:space-between; font-weight:700;">
-              <span>${esc(r.member)} — ${esc(r.ods)}</span>
-              <button class="btn-red" style="width:auto; padding:4px 10px;" onclick="deleteRow('${r.id}')">حذف</button>
+              <span>${esc(r.member)} - ${esc(r.ods)}</span>
+              <button class="btn-red" style="width:auto; padding:4px 10px;" onclick="deleteRow('${esc(r.id)}')">حذف</button>
             </div>
             <div class="msg">${esc(label)}</div>
             ${r.image_url ? `<img src="${esc(r.image_url)}" alt="FTTH" />` : ""}
@@ -372,22 +391,28 @@
         renderSaved();
       });
     });
+
     document.getElementById("showAllCols").addEventListener("click", () => {
       activeMember = "";
       renderCounts();
       renderSheets();
       renderSaved();
     });
+
     document.getElementById("refreshBtn").addEventListener("click", loadRows);
 
     document.getElementById("exportJson").addEventListener("click", () => {
       dl(new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" }), "ftth_entries.json");
     });
+
     document.getElementById("exportCsv").addEventListener("click", () => {
-      const cols = ["id", "created_at", "ods", "member", "beneficiary", "pon", "kit", "image_url"];
-      const csv = [cols.join(",")].concat(rows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))).join("\n");
+      const cols = ["id", "created_at", "ods", "member", "beneficiary", "kit", "image_url"];
+      const csv = [cols.join(",")].concat(
+        rows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))
+      ).join("\n");
       dl(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }), "ftth_entries.csv");
     });
+
     function dl(blob, name) {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -395,7 +420,10 @@
       a.click();
     }
 
-    sb.channel("ftth-sync").on("postgres_changes", { event: "*", schema: "public", table: TABLE }, loadRows).subscribe();
+    sb.channel("ftth-sync")
+      .on("postgres_changes", { event: "*", schema: "public", table: TABLE }, loadRows)
+      .subscribe();
+
     loadRows();
   </script>
 </body>
