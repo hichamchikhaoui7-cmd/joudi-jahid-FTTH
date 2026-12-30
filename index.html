@@ -51,6 +51,10 @@
     .radio-line label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
     .radio-line input { width: auto; }
     .lock-box { background: var(--card-2); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+    .inbox-box { background: #091b11; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 10px; }
+    .inbox-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+    .inbox-item.new-item { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .inbox-item img { max-width: 100%; max-height: 220px; border-radius: 8px; object-fit: cover; cursor: zoom-in; }
     .msg { font-size: 13px; color: var(--muted); min-height: 18px; }
     .saved-item { background: #0a1c12; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
     .saved-item.new-item { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
@@ -233,6 +237,18 @@
       localStorage.setItem("ftth_contractor_seen", JSON.stringify([...set]));
     }
 
+    function getWorkerAckIds(member) {
+      try {
+        return new Set(JSON.parse(localStorage.getItem("ftth_worker_ack_" + member) || "[]"));
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveWorkerAckIds(member, set) {
+      localStorage.setItem("ftth_worker_ack_" + member, JSON.stringify([...set]));
+    }
+
     function isContractorUnlocked() {
       if (!CONTRACTOR_PASSWORD) return true;
       return sessionStorage.getItem("ftth_contractor_auth") === "1";
@@ -344,6 +360,10 @@
       document.getElementById("newCount").textContent = rows.filter(r => !seen.has(String(r.id))).length;
     }
 
+    function getContractorInboxForMember(member) {
+      return rows.filter(r => r.member === member && Boolean(r.image_url));
+    }
+
     function renderSheets() {
       const area = document.getElementById("sheetsArea");
       area.innerHTML = "";
@@ -353,12 +373,16 @@
         const card = document.createElement("div");
         card.className = "card";
         const unlocked = isUnlocked(member);
+        const inbox = getContractorInboxForMember(member);
+        const ackSet = getWorkerAckIds(member);
+        const unreadInbox = inbox.filter(r => !ackSet.has(String(r.id))).length;
 
         card.innerHTML = `
           <div class="row-top">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               ${unlocked ? `<button class="btn-green" style="width:auto; padding:8px 14px;" data-add="${member}">+ ورقة جديدة</button>` : ""}
               ${unlocked ? `<button class="btn-gold" style="width:auto; padding:8px 14px;" data-lock="${member}">قفل</button>` : ""}
+              <span class="pill alert">وارد المقاول: <strong>${inbox.length}</strong> (جديد: <strong>${unreadInbox}</strong>)</span>
             </div>
             <strong>تم التركيب من طرف ${member} ${unlocked ? "🔓" : "🔒"}</strong>
           </div>
@@ -368,7 +392,7 @@
           const lockBox = document.createElement("div");
           lockBox.className = "lock-box";
           lockBox.innerHTML = `
-            <div class="msg">هذه الخانة خاصة بـ <strong>${member}</strong> فقط ولا يفتحها غيره.</div>
+            <div class="msg">هذه الخانة وصندوق استقبال صور المقاول خاصان بـ <strong>${member}</strong> فقط.</div>
             <div class="grid2">
               <input type="password" placeholder="كلمة سر ${member}" data-pass-input="${member}" />
               <button class="btn-green" data-unlock="${member}">دخول ${member}</button>
@@ -378,6 +402,37 @@
           area.appendChild(card);
           return;
         }
+
+        const inboxBox = document.createElement("div");
+        inboxBox.className = "inbox-box";
+        inboxBox.innerHTML = `
+          <div class="row-top">
+            <strong>خانة استقبال صور المقاول — ${esc(member)}</strong>
+            ${unreadInbox ? `<button class="btn-blue" style="width:auto; padding:5px 12px;" data-ack-all="${member}">تأكيد استلام الكل ✓</button>` : ""}
+          </div>
+        `;
+
+        if (!inbox.length) {
+          inboxBox.innerHTML += `<div class="msg">لا توجد صور واردة من المقاول حالياً.</div>`;
+        } else {
+          inboxBox.innerHTML += inbox.map(r => {
+            const isNew = !ackSet.has(String(r.id));
+            const note = r.ods === "PHOTO_ONLY" ? (r.beneficiary || "صورة من المقاول") : `مرفقة مع ODS: ${r.ods}`;
+            return `
+              <div class="inbox-item ${isNew ? "new-item" : ""}">
+                <div class="row-top">
+                  <span>
+                    ${esc(note)}
+                    <span class="${isNew ? "badge-new" : "badge-seen"}">${isNew ? "جديد" : "مستلمة"}</span>
+                  </span>
+                  <button class="btn-green" style="width:auto; padding:4px 10px;" data-ack-one="${member}|${esc(r.id)}">استلمت ✓</button>
+                </div>
+                <img src="${esc(r.image_url)}" alt="صورة المقاول" onclick="openImgModal('${esc(r.image_url)}')" />
+              </div>
+            `;
+          }).join("");
+        }
+        card.appendChild(inboxBox);
 
         drafts[member].forEach((d, idx) => {
           const box = document.createElement("div");
@@ -427,6 +482,26 @@
         area.appendChild(card);
       });
 
+      area.querySelectorAll("[data-ack-one]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [m, id] = btn.dataset.ackOne.split("|");
+          if (!ensureUnlocked(m)) return;
+          const set = getWorkerAckIds(m);
+          set.add(String(id));
+          saveWorkerAckIds(m, set);
+          renderSheets();
+        });
+      });
+      area.querySelectorAll("[data-ack-all]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.ackAll;
+          if (!ensureUnlocked(m)) return;
+          const set = getWorkerAckIds(m);
+          getContractorInboxForMember(m).forEach(r => set.add(String(r.id)));
+          saveWorkerAckIds(m, set);
+          renderSheets();
+        });
+      });
       area.querySelectorAll("[data-unlock]").forEach(btn => {
         btn.addEventListener("click", () => {
           const m = btn.dataset.unlock;
@@ -556,7 +631,7 @@
         if (error) throw error;
         document.getElementById("photoNote").value = "";
         document.getElementById("photoFile").value = "";
-        document.getElementById("msg").textContent = "تم نشر الصورة.";
+        document.getElementById("msg").textContent = `تم إرسال الصورة إلى خانة استقبال ${member}.`;
         await loadRows();
       } catch (e) {
         document.getElementById("msg").textContent = "خطأ رفع الصورة: " + (e.message || e);
